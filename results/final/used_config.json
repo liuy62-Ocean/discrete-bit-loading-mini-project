@@ -1,0 +1,19 @@
+{
+  "name": "final",
+  "tone_counts": [
+    64,
+    256,
+    1024
+  ],
+  "cases_per_setting": 20,
+  "base_seed": 1000000,
+  "taps": 8,
+  "noise_var": 0.1,
+  "pilots": 20,
+  "gap": 1.0,
+  "bmax": 12,
+  "energy_per_tone": 4.0,
+  "channel_information": "estimated",
+  "timing_repeats": 5,
+  "output_directory": "results/final"
+}

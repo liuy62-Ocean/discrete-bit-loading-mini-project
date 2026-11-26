@@ -1,0 +1,15 @@
+{
+  "name": "validation",
+  "tone_counts": [32, 128, 512],
+  "cases_per_setting": 10,
+  "base_seed": 500000,
+  "taps": 8,
+  "noise_var": 0.1,
+  "pilots": 20,
+  "gap": 1.0,
+  "bmax": 12,
+  "energy_per_tone": 4.0,
+  "channel_information": "estimated",
+  "timing_repeats": 3,
+  "output_directory": "results/validation"
+}

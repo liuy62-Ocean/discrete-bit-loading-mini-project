@@ -1,0 +1,15 @@
+{
+  "name": "smoke",
+  "tone_counts": [16, 64],
+  "cases_per_setting": 3,
+  "base_seed": 9000000,
+  "taps": 8,
+  "noise_var": 0.1,
+  "pilots": 20,
+  "gap": 1.0,
+  "bmax": 12,
+  "energy_per_tone": 4.0,
+  "channel_information": "estimated",
+  "timing_repeats": 3,
+  "output_directory": "results/smoke"
+}
