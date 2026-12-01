@@ -29,13 +29,14 @@ def brute_force_maximum_bits(g, budget, gap, bmax):
 class BitLoadingTests(unittest.TestCase):
     def test_hand_computable_tie_case(self):
         g = np.array([1.0, 1.0])
-        # Under e_i(b)=2**b-1, budget 3 gives [1,1].  The [2,1]
-        # example printed in the course guide requires budget 4.
+        # With equal gains, [2, 1] costs 3 + 1 = 4 energy units.
         expected_budget_3 = np.array([1, 1])
         expected_budget_4 = np.array([2, 1])
         for method in (scan_bit_loading, heap_bit_loading):
-            self.assertTrue(np.array_equal(method(g, 3.0, 1.0, 3)["bits"], expected_budget_3))
-            self.assertTrue(np.array_equal(method(g, 4.0, 1.0, 3)["bits"], expected_budget_4))
+            bits_at_3 = method(g, 3.0, 1.0, 3)["bits"]
+            bits_at_4 = method(g, 4.0, 1.0, 3)["bits"]
+            np.testing.assert_array_equal(bits_at_3, expected_budget_3)
+            np.testing.assert_array_equal(bits_at_4, expected_budget_4)
 
     def test_zero_budget_produces_zero_allocation(self):
         g = np.array([0.5, 2.0, 4.0])

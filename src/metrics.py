@@ -18,7 +18,7 @@ def mean_and_ci95(values):
 
 
 def snr_like_channel_error(g_true, g_estimated):
-    """Return relative squared calibration error for descriptive diagnostics."""
+    """Divide the squared gain error by the sum of squared true gains."""
     true = np.asarray(g_true, dtype=float)
     estimated = np.asarray(g_estimated, dtype=float)
     if true.shape != estimated.shape or true.ndim != 1:

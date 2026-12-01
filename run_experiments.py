@@ -82,7 +82,7 @@ def median_runtime_seconds(function, repeats, *args, **kwargs):
 def run_case(config, tones, setting_index, case_index):
     """Generate one channel and compare both methods on identical inputs."""
     seed = int(config["base_seed"] + setting_index * 100_000 + case_index)
-    generated = make_loading_case(
+    channel = make_loading_case(
         seed=seed,
         tones=tones,
         taps=min(config["taps"], tones),
@@ -90,27 +90,25 @@ def run_case(config, tones, setting_index, case_index):
         pilots=config["pilots"],
     )
     information_key = "g_true" if config["channel_information"] == "true" else "g_estimated"
-    gains = generated[information_key]
+    gains = channel[information_key]
     budget = float(config["energy_per_tone"] * tones)
-    common = (gains, budget, config["gap"], config["bmax"])
+    gap = config["gap"]
+    bmax = config["bmax"]
+    loading_args = (gains, budget, gap, bmax)
 
-    scan = scan_bit_loading(*common)
-    heap = heap_bit_loading(*common)
-    agreement = bool(np.array_equal(scan["bits"], heap["bits"]))
-    checks = allocation_checks(
-        heap["bits"], gains, budget, config["gap"], config["bmax"]
-    )
-    predicted_energy = float(np.sum(required_energy(heap["bits"], gains, config["gap"])))
-    true_model_energy = float(
-        np.sum(required_energy(heap["bits"], generated["g_true"], config["gap"]))
-    )
+    scan = scan_bit_loading(*loading_args)
+    heap = heap_bit_loading(*loading_args)
+    bits = heap["bits"]
+    agreement = bool(np.array_equal(scan["bits"], bits))
+    checks = allocation_checks(bits, gains, budget, gap, bmax)
+    predicted_energy = checks["energy"]
+    # Recheck the same allocation using the simulated true gains.
+    true_model_energy = float(np.sum(required_energy(bits, channel["g_true"], gap)))
 
     repeats = int(config["timing_repeats"])
-    scan_time = median_runtime_seconds(scan_bit_loading, repeats, *common)
-    heap_time = median_runtime_seconds(heap_bit_loading, repeats, *common)
-    heap_setup_time = median_runtime_seconds(
-        initial_cost_heap, repeats, gains, config["gap"]
-    )
+    scan_time = median_runtime_seconds(scan_bit_loading, repeats, *loading_args)
+    heap_time = median_runtime_seconds(heap_bit_loading, repeats, *loading_args)
+    heap_setup_time = median_runtime_seconds(initial_cost_heap, repeats, gains, gap)
 
     if not agreement:
         raise AssertionError(f"Allocation mismatch for tones={tones}, seed={seed}")
@@ -135,9 +133,9 @@ def run_case(config, tones, setting_index, case_index):
         "paired_time_difference_ms": (scan_time - heap_time) * 1000.0,
         "speedup_scan_over_heap": scan_time / heap_time if heap_time > 0 else np.inf,
         "channel_estimation_relative_error": snr_like_channel_error(
-            generated["g_true"], generated["g_estimated"]
+            channel["g_true"], channel["g_estimated"]
         ),
-        "bits": " ".join(str(value) for value in heap["bits"]),
+        "bits": " ".join(str(value) for value in bits),
     }
 
 

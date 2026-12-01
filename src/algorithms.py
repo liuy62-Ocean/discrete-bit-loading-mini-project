@@ -1,8 +1,4 @@
-"""Baseline and modified discrete bit-loading algorithms.
-
-The baseline scans all tones for the cheapest next bit.  The modification
-stores the current marginal costs in a priority queue (a min-heap).
-"""
+"""Greedy bit loading with a scan or a min-heap."""
 
 from __future__ import annotations
 
@@ -12,7 +8,7 @@ import numpy as np
 
 
 def _validated_inputs(g, energy_budget, gap, bmax):
-    """Validate inputs and return a private floating-point copy of ``g``."""
+    """Check the inputs and copy the gain array."""
     gains = np.asarray(g, dtype=float)
     if gains.ndim != 1 or gains.size == 0:
         raise ValueError("g must be a non-empty one-dimensional array")
@@ -62,33 +58,30 @@ def _result(bits, budget, remaining, increments, algorithm):
 
 
 def scan_bit_loading(g, energy_budget, gap=1.0, bmax=12):
-    """Allocate bits using the scan-based greedy baseline.
-
-    At every iteration all eligible tones are scanned.  ``np.argmin`` uses
-    the first tone index to break exact ties, matching the course guide.
-    """
+    """Find the cheapest tone by scanning all tones each round."""
     gains, budget, gap, bmax = _validated_inputs(g, energy_budget, gap, bmax)
     bits = np.zeros(gains.size, dtype=int)
-    costs = gap / gains
+    next_bit_costs = gap / gains
     remaining = budget
     increments = 0
 
     while True:
-        eligible_costs = np.where(bits < bmax, costs, np.inf)
+        # A tone at the bit limit is no longer eligible.
+        eligible_costs = np.where(bits < bmax, next_bit_costs, np.inf)
         tone = int(np.argmin(eligible_costs))
         next_cost = float(eligible_costs[tone])
         if not np.isfinite(next_cost) or next_cost > remaining:
             break
         remaining -= next_cost
         bits[tone] += 1
-        costs[tone] *= 2.0
+        next_bit_costs[tone] *= 2.0
         increments += 1
 
     return _result(bits, budget, remaining, increments, "scan")
 
 
 def initial_cost_heap(g, gap=1.0):
-    """Build the modified method's initial ``(cost, tone)`` min-heap."""
+    """Build a min-heap of (first-bit cost, tone index) pairs."""
     gains = np.asarray(g, dtype=float)
     if gains.ndim != 1 or gains.size == 0 or np.any(gains <= 0):
         raise ValueError("g must be a non-empty positive one-dimensional array")
@@ -100,11 +93,7 @@ def initial_cost_heap(g, gap=1.0):
 
 
 def heap_bit_loading(g, energy_budget, gap=1.0, bmax=12):
-    """Allocate bits using a priority queue instead of repeated scans.
-
-    Heap tuples are ``(marginal_cost, tone_index)``.  Python therefore uses
-    the tone index to break equal-cost ties, preserving the baseline rule.
-    """
+    """Take the cheapest tone from the heap each round."""
     gains, budget, gap, bmax = _validated_inputs(g, energy_budget, gap, bmax)
     bits = np.zeros(gains.size, dtype=int)
     remaining = budget
@@ -112,6 +101,7 @@ def heap_bit_loading(g, energy_budget, gap=1.0, bmax=12):
     heap = initial_cost_heap(gains, gap) if bmax > 0 else []
 
     while heap:
+        # Equal costs are ordered by tone index, just like np.argmin.
         next_cost, tone = heapq.heappop(heap)
         if next_cost > remaining:
             break
