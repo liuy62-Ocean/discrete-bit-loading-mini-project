@@ -54,4 +54,4 @@ J. Campello, “Practical Bit Loading for DMT,” *IEEE International Conference
 
 AI helped generate the initial project structure, Python code, tests, and documentation. It also helped answer questions, spot problems, and revise the report.
 
-[Final report (PDF)](report/final-project.pdf) · [Report source (Word)](report/final-project.docx) · [Development notes](docs/progress.md)
+[Final report (PDF)](report/Yang%20Liu_DMT_Bit_Loading_Report.pdf) · [Report source (Word)](report/Yang%20Liu_DMT_Bit_Loading_Report.docx) · [Development notes](docs/progress.md)
