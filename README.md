@@ -52,4 +52,6 @@ One example in the course guide gives `[2,1]` for equal gains of 1, a gap of 1 a
 
 J. Campello, “Practical Bit Loading for DMT,” *IEEE International Conference on Communications*, 1999, pp. 801–805. [DOI](https://doi.org/10.1109/ICC.1999.765384)
 
-[Assistance disclosure](ASSISTANCE.md) · [Development notes](docs/progress.md) · [Report draft](report/report_draft.md)
+AI helped generate the initial project structure, Python code, tests, and documentation. It also helped answer questions, spot problems, and revise the report.
+
+[Final report (PDF)](report/final-project.pdf) · [Report source (Word)](report/final-project.docx) · [Development notes](docs/progress.md)
